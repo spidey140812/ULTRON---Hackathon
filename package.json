@@ -1,0 +1,1 @@
+{"name":"ultron-web","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build && node publish.js","test":"node --test util.test.js"},"dependencies":{"@fontsource/inter":"^5.3.2","@fontsource/michroma":"^5.3.1","chart.js":"^4.6.3","react":"^19.3.1","react-dom":"^19.3.1"},"devDependencies":{"@vitejs/plugin-react":"^6.3.1","vite":"^8.4.5"}}

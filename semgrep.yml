@@ -1,0 +1,59 @@
+rules:
+  - id: python-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: eval/exec on dynamic input allows code execution
+    pattern-either:
+      - patterns: [{pattern: eval($X)}, {pattern-not: eval("...")}]
+      - patterns: [{pattern: exec($X)}, {pattern-not: exec("...")}]
+  - id: python-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess with shell=True risks command injection
+    pattern: subprocess.$F(..., shell=True, ...)
+  - id: python-sql-string-build
+    languages: [python]
+    severity: ERROR
+    message: SQL built from strings risks injection; use parameters
+    pattern-either:
+      - pattern: $C.execute(f"...")
+      - pattern: $C.execute("..." + $X)
+      - pattern: $C.execute("..." % $X)
+  - id: python-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Unsafe deserialization of untrusted data
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: yaml.load($X)
+  - id: python-tls-verify-disabled
+    languages: [python]
+    severity: WARNING
+    message: TLS certificate verification disabled
+    pattern: requests.$F(..., verify=False, ...)
+  - id: python-weak-hash
+    languages: [python]
+    severity: WARNING
+    message: MD5/SHA1 are unsuitable for security purposes
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+  - id: js-inner-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Assigning dynamic data to innerHTML risks XSS
+    patterns:
+      - pattern: $E.innerHTML = $X
+      - pattern-not: $E.innerHTML = "..."
+  - id: js-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval allows code execution
+    patterns: [{pattern: eval($X)}, {pattern-not: eval("...")}]
+  - id: js-child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: exec with a built command string risks injection
+    pattern-either:
+      - pattern: $CP.exec($A + $B, ...)
+      - pattern: exec($A + $B, ...)
